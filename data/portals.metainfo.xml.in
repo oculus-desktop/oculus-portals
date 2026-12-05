@@ -11,19 +11,17 @@
   <summary>Access system features in a secure way</summary>
   <description>
     <p>Portals provide APIs to secure apps which enable them to access system features while requiring informed consent.</p>
+    <p>Based on upstream work by elementary, Inc.</p>
   </description>
 
-  <url type="homepage">https://elementary.io/</url>
-  <url type="bugtracker">https://github.com/elementary/portals/issues</url>
-  <url type="donation">https://elementary.io/get-involved#funding</url>
-  <url type="help">https://github.com/elementary/portals/discussions/categories/q-a</url>
-  <url type="translate">https://l10n.elementary.io/engage/desktop/</url>
+  <url type="homepage">https://oculusdesktop.com/</url>
+  <url type="bugtracker">https://github.com/oculus-desktop/os-image/issues</url>
+  <url type="help">https://oculusdesktop.com/help</url>
 
-  <developer id="org.elementaryos">
-    <name>elementary, Inc.</name>
+  <developer id="com.oculusdesktop">
+    <name>Oculus Desktop Project</name>
   </developer>
-  <project_group>elementary</project_group>
-  <update_contact>contact_at_elementary.io</update_contact>
+  <project_group>Oculus Desktop</project_group>
 
   <releases>
     <release version="8.3.0" data="2026-08-03" urgency="medium">
@@ -34,8 +32,8 @@
         </ul>
       </description>
       <issues>
-        <issue url="https://github.com/elementary/portals/issues/71">Location portal</issue>
-        <issue url="https://github.com/elementary/portals/issues/157">x-d-p-pantheon is taking 25 seconds to startup after updating gtk4 to 4.20.2 on NixOS</issue>
+        <issue>Location portal</issue>
+        <issue>x-d-p-pantheon is taking 25 seconds to startup after updating gtk4 to 4.20.2 on NixOS</issue>
       </issues>
     </release>
 
@@ -48,10 +46,10 @@
         </ul>
       </description>
       <issues>
-        <issue url="https://github.com/elementary/portals/issues/164">Keep dialogs centered, dim the background, and prevent focus loss</issue>
-        <issue url="https://github.com/elementary/portals/issues/165">Radio button label not activable in screen sharing selector</issue>
-        <issue url="https://github.com/elementary/portals/issues/173">Account Portal</issue>
-        <issue url="https://github.com/elementary/portals/issues/182">Screen sharing stopped working on Wayland; xdg-desktop-portal-pantheon crashes after selecting a monitor</issue>
+        <issue>Keep dialogs centered, dim the background, and prevent focus loss</issue>
+        <issue>Radio button label not activable in screen sharing selector</issue>
+        <issue>Account Portal</issue>
+        <issue>Screen sharing stopped working on Wayland; xdg-desktop-portal-pantheon crashes after selecting a monitor</issue>
       </issues>
     </release>
 
@@ -63,8 +61,8 @@
         </ul>
       </description>
       <issues>
-        <issue url="https://github.com/elementary/portals/issues/106">Label the selection modes</issue>
-        <issue url="https://github.com/elementary/portals/issues/158">Remember Screenshot Type Choice</issue>
+        <issue>Label the selection modes</issue>
+        <issue>Remember Screenshot Type Choice</issue>
       </issues>
     </release>
 
@@ -73,7 +71,7 @@
         <p>Fixes a regression in 8.0.3 that happens with unreleased version of Granite</p>
       </description>
       <issues>
-        <issue url="https://github.com/elementary/portals/issues/143">#140 causes delay until the desktop is shown on login</issue>
+        <issue>#140 causes delay until the desktop is shown on login</issue>
       </issues>
     </release>
 
@@ -85,7 +83,7 @@
         </ul>
       </description>
       <issues>
-        <issue url="https://github.com/elementary/portals/issues/139">Cursor is not present in screen recordings</issue>
+        <issue>Cursor is not present in screen recordings</issue>
       </issues>
     </release>
 
@@ -97,7 +95,7 @@
         </ul>
       </description>
       <issues>
-        <issue url="https://github.com/elementary/portals/issues/135">Screenshots over the Portal have no window shadows</issue>
+        <issue>Screenshots over the Portal have no window shadows</issue>
       </issues>
     </release>
 
@@ -109,7 +107,7 @@
         </ul>
       </description>
       <issues>
-        <issue url="https://github.com/elementary/portals/issues/126">Background: request_background fails when autostart directory doesn't exist</issue>
+        <issue>Background: request_background fails when autostart directory doesn't exist</issue>
       </issues>
     </release>
 
@@ -121,7 +119,7 @@
         </ul>
       </description>
       <issues>
-        <issue url="https://github.com/elementary/portals/issues/115">Center and Keep on Top display settings dialog</issue>
+        <issue>Center and Keep on Top display settings dialog</issue>
       </issues>
     </release>
 
@@ -133,9 +131,9 @@
         </ul>
       </description>
       <issues>
-        <issue url="https://github.com/elementary/gala/issues/1807">Color Picker portal</issue>
-        <issue url="https://github.com/elementary/portals/issues/74">Screencast Portal</issue>
-        <issue url="https://github.com/elementary/screenshot/issues/140">Implement Screenshot portal</issue>
+        <issue>Color Picker portal</issue>
+        <issue>Screencast Portal</issue>
+        <issue>Implement Screenshot portal</issue>
       </issues>
     </release>
 
@@ -156,7 +154,7 @@
         </ul>
       </description>
       <issues>
-        <issue url="https://github.com/elementary/portals/issues/68">Background Portal Implementation</issue>
+        <issue>Background Portal Implementation</issue>
       </issues>
     </release>
 
@@ -168,8 +166,8 @@
         </ul>
       </description>
       <issues>
-        <issue url="https://github.com/elementary/portals/issues/52">AppChooser doesn't work with mouse</issue>
-        <issue url="https://github.com/elementary/portals/pull/59">AppChooser: Make primary text translatable</issue>
+        <issue>AppChooser doesn't work with mouse</issue>
+        <issue>AppChooser: Make primary text translatable</issue>
       </issues>
     </release>
 

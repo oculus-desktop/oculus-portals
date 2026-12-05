@@ -70,7 +70,7 @@ public class AppChooser.Dialog : PortalDialog {
         }
 
         var placeholder = new Granite.Placeholder (_("No installed apps can open %s").printf (content_description)) {
-            description = _("New apps can be installed from AppCenter"),
+            description = _("New apps can be installed from Software"),
             icon = new ThemedIcon ("application-default-icon")
         };
 
