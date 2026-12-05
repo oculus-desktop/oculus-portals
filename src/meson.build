@@ -18,6 +18,7 @@ executable(
     'ScreenCast/Portal.vala',
     'ScreenCast/SelectionRow.vala',
     'ScreenCast/Session.vala',
+    'GlobalShortcuts/Portal.vala',
     'InputCapture/Portal.vala',
     'Screenshot/Portal.vala',
     'Screenshot/SetupDialog.vala',
