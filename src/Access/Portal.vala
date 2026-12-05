@@ -47,7 +47,7 @@ public class Access.Portal : Object {
             dialog.primary_icon = new DesktopAppInfo (app_id + ".desktop").get_icon ();
         } else {
             // non-sandboxed access must be the system itself
-            dialog.primary_icon = new ThemedIcon ("io.elementary.settings");
+            dialog.primary_icon = new ThemedIcon ("com.oculusdesktop.settings");
         }
 
         if ("destructive" in options && options["destructive"].get_boolean ()) {

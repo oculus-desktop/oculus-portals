@@ -31,7 +31,7 @@ configure_file(
 
 i18n.merge_file(
     input: 'portals.metainfo.xml.in',
-    output: 'io.elementary.portals.metainfo.xml',
+    output: 'com.oculusdesktop.portals.metainfo.xml',
     po_dir: meson.project_source_root() / 'po' / 'extra',
     type: 'xml',
     install: true,

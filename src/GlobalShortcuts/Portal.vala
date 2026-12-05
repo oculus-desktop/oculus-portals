@@ -72,7 +72,7 @@ public class GlobalShortcuts.Portal : Object {
 
     public Portal (DBusConnection connection) {
         this.connection = connection;
-        store_path = Path.build_filename (Environment.get_user_config_dir (), "io.elementary.portals", "global-shortcuts.ini");
+        store_path = Path.build_filename (Environment.get_user_config_dir (), "com.oculusdesktop.portals", "global-shortcuts.ini");
         try {
             store.load_from_file (store_path, KeyFileFlags.NONE);
         } catch (Error e) {
