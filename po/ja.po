@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: xdg-desktop-portal-pantheon\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-03 15:01+0000\n"
+"POT-Creation-Date: 2026-12-05 21:03+0000\n"
 "PO-Revision-Date: 2026-08-03 05:01+0000\n"
 "Last-Translator: Ryo Nakano <ryonakaknock3@gmail.com>\n"
 "Language-Team: Japanese <https://l10n.elementaryos.org/projects/desktop/"
@@ -84,7 +84,8 @@ msgid "No installed apps can open %s"
 msgstr "%sを開くアプリがインストールされていません"
 
 #: src/AppChooser/Dialog.vala:73
-msgid "New apps can be installed from AppCenter"
+#, fuzzy
+msgid "New apps can be installed from Software"
 msgstr "AppCenter からアプリをインストールできます"
 
 #: src/AppChooser/Dialog.vala:94

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: xdg-desktop-portal-pantheon\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-03 15:01+0000\n"
+"POT-Creation-Date: 2026-12-05 21:03+0000\n"
 "PO-Revision-Date: 2026-11-07 20:06+0000\n"
 "Last-Translator: Davit Yedigaryan <davit.yedigaryan.1993@gmail.com>\n"
 "Language-Team: Armenian <https://l10n.elementaryos.org/projects/desktop/"
@@ -84,7 +84,8 @@ msgid "No installed apps can open %s"
 msgstr "Տեղադրված ոչ մի հավելված չի կարող բացել %s"
 
 #: src/AppChooser/Dialog.vala:73
-msgid "New apps can be installed from AppCenter"
+#, fuzzy
+msgid "New apps can be installed from Software"
 msgstr "Նոր հավելվածները կարելի է տեղադրել AppCenter-ից"
 
 #: src/AppChooser/Dialog.vala:94

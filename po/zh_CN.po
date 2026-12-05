@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: xdg-desktop-portal-pantheon\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-03 15:01+0000\n"
+"POT-Creation-Date: 2026-12-05 21:03+0000\n"
 "PO-Revision-Date: 2025-08-10 04:55+0000\n"
 "Last-Translator: JieXu <xujie0739@qq.com>\n"
 "Language-Team: Chinese (Simplified Han script) <https://"
@@ -21,7 +21,6 @@ msgstr ""
 
 #: src/Access/LocationDialog.vala:14
 #, fuzzy
-#| msgid "An application requested to open a %s."
 msgid "An application wants to access your location"
 msgstr "一个应用程序请求打开 %s。"
 
@@ -33,7 +32,6 @@ msgstr ""
 
 #: src/Access/LocationDialog.vala:21
 #, fuzzy, c-format
-#| msgid "“%s” requested to open a %s."
 msgid "“%s” wants to access your location"
 msgstr "“%s”请求打开 %s。"
 
@@ -44,7 +42,6 @@ msgstr ""
 
 #: src/Account/Dialog.vala:32
 #, fuzzy
-#| msgid "An application requested to open a %s."
 msgid "An application wants to access your name and photo"
 msgstr "一个应用程序请求打开 %s。"
 
@@ -54,7 +51,6 @@ msgstr ""
 
 #: src/Account/Dialog.vala:40
 #, fuzzy, c-format
-#| msgid "“%s” requested to open a %s."
 msgid "“%s” wants to access your name and photo"
 msgstr "“%s”请求打开 %s。"
 
@@ -65,19 +61,16 @@ msgstr ""
 
 #: src/AppChooser/Dialog.vala:61
 #, fuzzy, c-format
-#| msgid "An application requested to open a %s."
 msgid "An application wants to open a %s"
 msgstr "一个应用程序请求打开 %s。"
 
 #: src/AppChooser/Dialog.vala:63
 #, fuzzy, c-format
-#| msgid "“%s” requested to open a %s."
 msgid "“%s” wants to open a %s"
 msgstr "“%s”请求打开 %s。"
 
 #: src/AppChooser/Dialog.vala:67
 #, fuzzy
-#| msgid "Open file with…"
 msgid "Open with…"
 msgstr "打开方式…"
 
@@ -92,7 +85,8 @@ msgid "No installed apps can open %s"
 msgstr "没有安装的应用程序可以打开 %s"
 
 #: src/AppChooser/Dialog.vala:73
-msgid "New apps can be installed from AppCenter"
+#, fuzzy
+msgid "New apps can be installed from Software"
 msgstr "可以从应用中心安装新的应用程序"
 
 #: src/AppChooser/Dialog.vala:94
@@ -178,7 +172,6 @@ msgstr ""
 
 #: src/Screenshot/SetupDialog.vala:75
 #, fuzzy
-#| msgid "Windows"
 msgid "Window"
 msgstr "窗口"
 
@@ -208,7 +201,6 @@ msgstr "隐藏文字："
 
 #: src/Screenshot/SetupDialog.vala:202
 #, fuzzy
-#| msgid "Take Screenshot"
 msgid "Screenshot"
 msgstr "截屏"
 

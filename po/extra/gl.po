@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: extra\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-03 15:01+0000\n"
+"POT-Creation-Date: 2026-12-05 21:03+0000\n"
 "PO-Revision-Date: 2024-08-15 23:47+0000\n"
 "Last-Translator: anonymous <noreply@weblate.org>\n"
 "Language-Team: Galician <https://l10n.elementary.io/projects/desktop/portals-"
@@ -33,37 +33,9 @@ msgid ""
 "features while requiring informed consent."
 msgstr ""
 
-#: data/portals.metainfo.xml.in:23
-msgid "elementary, Inc."
-msgstr "elementary, Inc."
-
-#: data/portals.metainfo.xml.in:31 data/portals.metainfo.xml.in:44
-#: data/portals.metainfo.xml.in:60 data/portals.metainfo.xml.in:82
-#: data/portals.metainfo.xml.in:94 data/portals.metainfo.xml.in:106
-#: data/portals.metainfo.xml.in:118 data/portals.metainfo.xml.in:130
-#: data/portals.metainfo.xml.in:144 data/portals.metainfo.xml.in:153
-#: data/portals.metainfo.xml.in:165 data/portals.metainfo.xml.in:178
-msgid "New Features:"
+#: data/portals.metainfo.xml.in:14
+msgid "Based on upstream work by elementary, Inc."
 msgstr ""
 
-#: data/portals.metainfo.xml.in:33 data/portals.metainfo.xml.in:47
-#: data/portals.metainfo.xml.in:62 data/portals.metainfo.xml.in:84
-#: data/portals.metainfo.xml.in:96 data/portals.metainfo.xml.in:108
-#: data/portals.metainfo.xml.in:120 data/portals.metainfo.xml.in:132
-#: data/portals.metainfo.xml.in:146 data/portals.metainfo.xml.in:155
-#: data/portals.metainfo.xml.in:167 data/portals.metainfo.xml.in:181
-msgid "Updated translations"
-msgstr ""
-
-#: data/portals.metainfo.xml.in:46
-msgid "A new design for Portals"
-msgstr ""
-
-#: data/portals.metainfo.xml.in:73
-msgid ""
-"Fixes a regression in 8.0.3 that happens with unreleased version of Granite"
-msgstr ""
-
-#: data/portals.metainfo.xml.in:180
-msgid "Support dialog parenting on wayland"
-msgstr ""
+#~ msgid "elementary, Inc."
+#~ msgstr "elementary, Inc."

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: xdg-desktop-portal-pantheon\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-03 15:01+0000\n"
+"POT-Creation-Date: 2026-12-05 21:03+0000\n"
 "PO-Revision-Date: 2026-10-18 20:04+0000\n"
 "Last-Translator: Daniel Nylander <po@danielnylander.se>\n"
 "Language-Team: Swedish <https://l10n.elementaryos.org/projects/desktop/"
@@ -28,8 +28,8 @@ msgid ""
 "Permissions can be changed in <a href='settings://security/privacy/"
 "location'>Location Settings…</a>"
 msgstr ""
-"Behörigheter kan ändras i <a href='settings://security/privacy/location'>"
-"Platsinställningar …</a>"
+"Behörigheter kan ändras i <a href='settings://security/privacy/"
+"location'>Platsinställningar …</a>"
 
 #: src/Access/LocationDialog.vala:21
 #, c-format
@@ -84,7 +84,8 @@ msgid "No installed apps can open %s"
 msgstr "Inga installerade appar kan öppna %s"
 
 #: src/AppChooser/Dialog.vala:73
-msgid "New apps can be installed from AppCenter"
+#, fuzzy
+msgid "New apps can be installed from Software"
 msgstr "Nya appar kan installeras från AppCenter"
 
 #: src/AppChooser/Dialog.vala:94

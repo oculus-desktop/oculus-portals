@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: xdg-desktop-portal-pantheon\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-03 15:01+0000\n"
+"POT-Creation-Date: 2026-12-05 21:03+0000\n"
 "PO-Revision-Date: 2024-12-19 16:04+0000\n"
 "Last-Translator: anonymous <noreply@weblate.org>\n"
 "Language-Team: Kurdish (Central) <https://l10n.elementary.io/projects/"
@@ -21,7 +21,6 @@ msgstr ""
 
 #: src/Access/LocationDialog.vala:14
 #, fuzzy
-#| msgid "An application requested to open a %s."
 msgid "An application wants to access your location"
 msgstr "بەرنامەیەک داوای کردنەوەی %s دەکات."
 
@@ -33,7 +32,6 @@ msgstr ""
 
 #: src/Access/LocationDialog.vala:21
 #, fuzzy, c-format
-#| msgid "“%s” requested to open a %s."
 msgid "“%s” wants to access your location"
 msgstr "\"%s\" داوای کردنەوەی %s کردووە."
 
@@ -44,7 +42,6 @@ msgstr ""
 
 #: src/Account/Dialog.vala:32
 #, fuzzy
-#| msgid "An application requested to open a %s."
 msgid "An application wants to access your name and photo"
 msgstr "بەرنامەیەک داوای کردنەوەی %s دەکات."
 
@@ -54,7 +51,6 @@ msgstr ""
 
 #: src/Account/Dialog.vala:40
 #, fuzzy, c-format
-#| msgid "“%s” requested to open a %s."
 msgid "“%s” wants to access your name and photo"
 msgstr "\"%s\" داوای کردنەوەی %s کردووە."
 
@@ -65,13 +61,11 @@ msgstr ""
 
 #: src/AppChooser/Dialog.vala:61
 #, fuzzy, c-format
-#| msgid "An application requested to open a %s."
 msgid "An application wants to open a %s"
 msgstr "بەرنامەیەک داوای کردنەوەی %s دەکات."
 
 #: src/AppChooser/Dialog.vala:63
 #, fuzzy, c-format
-#| msgid "“%s” requested to open a %s."
 msgid "“%s” wants to open a %s"
 msgstr "\"%s\" داوای کردنەوەی %s کردووە."
 
@@ -90,7 +84,8 @@ msgid "No installed apps can open %s"
 msgstr "هیچ بەرنامەیەکی دامەزراو ناتوانێت %s بکاتەوە"
 
 #: src/AppChooser/Dialog.vala:73
-msgid "New apps can be installed from AppCenter"
+#, fuzzy
+msgid "New apps can be installed from Software"
 msgstr "دەکرێت بەرنامەی تازە لە ئەپ سەنتەرەوە دابمەزرێن"
 
 #: src/AppChooser/Dialog.vala:94
@@ -176,7 +171,6 @@ msgstr ""
 
 #: src/Screenshot/SetupDialog.vala:75
 #, fuzzy
-#| msgid "Windows"
 msgid "Window"
 msgstr "پەنجەرەکان"
 
@@ -206,7 +200,6 @@ msgstr ""
 
 #: src/Screenshot/SetupDialog.vala:202
 #, fuzzy
-#| msgid "Take Screenshot"
 msgid "Screenshot"
 msgstr "سکرینشوت بکە"
 

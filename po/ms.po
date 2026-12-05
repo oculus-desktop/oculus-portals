@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: xdg-desktop-portal-pantheon\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-03 15:01+0000\n"
+"POT-Creation-Date: 2026-12-05 21:03+0000\n"
 "PO-Revision-Date: 2024-08-07 17:16+0000\n"
 "Last-Translator: anonymous <noreply@weblate.org>\n"
 "Language-Team: Malay <https://l10n.elementary.io/projects/desktop/portals/ms/"
@@ -82,7 +82,7 @@ msgid "No installed apps can open %s"
 msgstr ""
 
 #: src/AppChooser/Dialog.vala:73
-msgid "New apps can be installed from AppCenter"
+msgid "New apps can be installed from Software"
 msgstr ""
 
 #: src/AppChooser/Dialog.vala:94

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: xdg-desktop-portal-pantheon\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-03 15:01+0000\n"
+"POT-Creation-Date: 2026-12-05 21:03+0000\n"
 "PO-Revision-Date: 2026-09-18 04:08+0000\n"
 "Last-Translator: Ihor Hordiichuk <igor_ck@outlook.com>\n"
 "Language-Team: Ukrainian <https://l10n.elementaryos.org/projects/desktop/"
@@ -29,8 +29,8 @@ msgid ""
 "Permissions can be changed in <a href='settings://security/privacy/"
 "location'>Location Settings…</a>"
 msgstr ""
-"Дозвіл можна змінити в <a href='settings://security/privacy/location'>"
-"Налаштуваннях розташування…</a>"
+"Дозвіл можна змінити в <a href='settings://security/privacy/"
+"location'>Налаштуваннях розташування…</a>"
 
 #: src/Access/LocationDialog.vala:21
 #, c-format
@@ -85,7 +85,8 @@ msgid "No installed apps can open %s"
 msgstr "Жоден з установлених застосунків не може відкрити %s"
 
 #: src/AppChooser/Dialog.vala:73
-msgid "New apps can be installed from AppCenter"
+#, fuzzy
+msgid "New apps can be installed from Software"
 msgstr "Нові застосунки можна встановити з Центру застосунків"
 
 #: src/AppChooser/Dialog.vala:94

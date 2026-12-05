@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: xdg-desktop-portal-pantheon\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-03 15:01+0000\n"
+"POT-Creation-Date: 2026-12-05 21:03+0000\n"
 "PO-Revision-Date: 2024-12-21 09:16+0000\n"
 "Last-Translator: Marcin Serwin <marcin@serwin.dev>\n"
 "Language-Team: Polish <https://l10n.elementary.io/projects/desktop/portals/"
@@ -22,7 +22,6 @@ msgstr ""
 
 #: src/Access/LocationDialog.vala:14
 #, fuzzy
-#| msgid "An application requested to open a %s."
 msgid "An application wants to access your location"
 msgstr "Aplikacja zażądała otworzenia %s."
 
@@ -34,7 +33,6 @@ msgstr ""
 
 #: src/Access/LocationDialog.vala:21
 #, fuzzy, c-format
-#| msgid "“%s” requested to open a %s."
 msgid "“%s” wants to access your location"
 msgstr "„%s” zażądało otworzenia %s."
 
@@ -45,7 +43,6 @@ msgstr ""
 
 #: src/Account/Dialog.vala:32
 #, fuzzy
-#| msgid "An application requested to open a %s."
 msgid "An application wants to access your name and photo"
 msgstr "Aplikacja zażądała otworzenia %s."
 
@@ -55,7 +52,6 @@ msgstr ""
 
 #: src/Account/Dialog.vala:40
 #, fuzzy, c-format
-#| msgid "“%s” requested to open a %s."
 msgid "“%s” wants to access your name and photo"
 msgstr "„%s” zażądało otworzenia %s."
 
@@ -66,19 +62,16 @@ msgstr ""
 
 #: src/AppChooser/Dialog.vala:61
 #, fuzzy, c-format
-#| msgid "An application requested to open a %s."
 msgid "An application wants to open a %s"
 msgstr "Aplikacja zażądała otworzenia %s."
 
 #: src/AppChooser/Dialog.vala:63
 #, fuzzy, c-format
-#| msgid "“%s” requested to open a %s."
 msgid "“%s” wants to open a %s"
 msgstr "„%s” zażądało otworzenia %s."
 
 #: src/AppChooser/Dialog.vala:67
 #, fuzzy
-#| msgid "Open file with…"
 msgid "Open with…"
 msgstr "Otwórz za pomocą…"
 
@@ -93,7 +86,8 @@ msgid "No installed apps can open %s"
 msgstr "Brak zainstalowanej aplikacje zdolnej otworzyć %s"
 
 #: src/AppChooser/Dialog.vala:73
-msgid "New apps can be installed from AppCenter"
+#, fuzzy
+msgid "New apps can be installed from Software"
 msgstr "Nowe aplikacje mogą być zainstalowane z AppCenter"
 
 #: src/AppChooser/Dialog.vala:94
@@ -179,7 +173,6 @@ msgstr ""
 
 #: src/Screenshot/SetupDialog.vala:75
 #, fuzzy
-#| msgid "Windows"
 msgid "Window"
 msgstr "Okna"
 
@@ -209,7 +202,6 @@ msgstr "Ukryj tekst:"
 
 #: src/Screenshot/SetupDialog.vala:202
 #, fuzzy
-#| msgid "Take Screenshot"
 msgid "Screenshot"
 msgstr "Zrób zrzut ekranu"
 

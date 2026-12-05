@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: xdg-desktop-portal-pantheon\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-03 15:01+0000\n"
+"POT-Creation-Date: 2026-12-05 21:03+0000\n"
 "PO-Revision-Date: 2024-12-19 16:04+0000\n"
 "Last-Translator: anonymous <noreply@weblate.org>\n"
 "Language-Team: Portuguese <https://l10n.elementary.io/projects/desktop/"
@@ -21,7 +21,6 @@ msgstr ""
 
 #: src/Access/LocationDialog.vala:14
 #, fuzzy
-#| msgid "An application requested to open a %s."
 msgid "An application wants to access your location"
 msgstr "Uma aplicação solicitada a abrir um %s."
 
@@ -33,7 +32,6 @@ msgstr ""
 
 #: src/Access/LocationDialog.vala:21
 #, fuzzy, c-format
-#| msgid "“%s” requested to open a %s."
 msgid "“%s” wants to access your location"
 msgstr "\"%s\" solicitada para abrir um %s."
 
@@ -44,7 +42,6 @@ msgstr ""
 
 #: src/Account/Dialog.vala:32
 #, fuzzy
-#| msgid "An application requested to open a %s."
 msgid "An application wants to access your name and photo"
 msgstr "Uma aplicação solicitada a abrir um %s."
 
@@ -54,7 +51,6 @@ msgstr ""
 
 #: src/Account/Dialog.vala:40
 #, fuzzy, c-format
-#| msgid "“%s” requested to open a %s."
 msgid "“%s” wants to access your name and photo"
 msgstr "\"%s\" solicitada para abrir um %s."
 
@@ -65,19 +61,16 @@ msgstr ""
 
 #: src/AppChooser/Dialog.vala:61
 #, fuzzy, c-format
-#| msgid "An application requested to open a %s."
 msgid "An application wants to open a %s"
 msgstr "Uma aplicação solicitada a abrir um %s."
 
 #: src/AppChooser/Dialog.vala:63
 #, fuzzy, c-format
-#| msgid "“%s” requested to open a %s."
 msgid "“%s” wants to open a %s"
 msgstr "\"%s\" solicitada para abrir um %s."
 
 #: src/AppChooser/Dialog.vala:67
 #, fuzzy
-#| msgid "Open file with…"
 msgid "Open with…"
 msgstr "Abrir ficheiro com…"
 
@@ -92,7 +85,8 @@ msgid "No installed apps can open %s"
 msgstr "Nenhuma aplicação instalada pode abrir %s"
 
 #: src/AppChooser/Dialog.vala:73
-msgid "New apps can be installed from AppCenter"
+#, fuzzy
+msgid "New apps can be installed from Software"
 msgstr "Novas aplicações podem ser instaladas a partir do Centro de Aplicações"
 
 #: src/AppChooser/Dialog.vala:94
@@ -178,7 +172,6 @@ msgstr ""
 
 #: src/Screenshot/SetupDialog.vala:75
 #, fuzzy
-#| msgid "Windows"
 msgid "Window"
 msgstr "Janelas"
 
@@ -208,7 +201,6 @@ msgstr "Ocultar texto:"
 
 #: src/Screenshot/SetupDialog.vala:202
 #, fuzzy
-#| msgid "Take Screenshot"
 msgid "Screenshot"
 msgstr "Tirar captura de ecrã"
 

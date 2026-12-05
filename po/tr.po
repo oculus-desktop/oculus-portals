@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: xdg-desktop-portal-pantheon\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-08-03 15:01+0000\n"
+"POT-Creation-Date: 2026-12-05 21:03+0000\n"
 "PO-Revision-Date: 2026-05-28 03:56+0000\n"
 "Last-Translator: Automatic translation add-on <noreply-addon-"
 "autotranslate@weblate.org>\n"
@@ -22,7 +22,6 @@ msgstr ""
 
 #: src/Access/LocationDialog.vala:14
 #, fuzzy
-#| msgid "An application requested to open a %s."
 msgid "An application wants to access your location"
 msgstr "Uygulama bir %s açmak istedi."
 
@@ -34,7 +33,6 @@ msgstr ""
 
 #: src/Access/LocationDialog.vala:21
 #, fuzzy, c-format
-#| msgid "“%s” requested to open a %s."
 msgid "“%s” wants to access your location"
 msgstr "“%s” bir %s açmak istedi."
 
@@ -45,7 +43,6 @@ msgstr ""
 
 #: src/Account/Dialog.vala:32
 #, fuzzy
-#| msgid "An application requested to open a %s."
 msgid "An application wants to access your name and photo"
 msgstr "Uygulama bir %s açmak istedi."
 
@@ -55,7 +52,6 @@ msgstr ""
 
 #: src/Account/Dialog.vala:40
 #, fuzzy, c-format
-#| msgid "“%s” requested to open a %s."
 msgid "“%s” wants to access your name and photo"
 msgstr "“%s” bir %s açmak istedi."
 
@@ -66,19 +62,16 @@ msgstr ""
 
 #: src/AppChooser/Dialog.vala:61
 #, fuzzy, c-format
-#| msgid "An application requested to open a %s."
 msgid "An application wants to open a %s"
 msgstr "Uygulama bir %s açmak istedi."
 
 #: src/AppChooser/Dialog.vala:63
 #, fuzzy, c-format
-#| msgid "“%s” requested to open a %s."
 msgid "“%s” wants to open a %s"
 msgstr "“%s” bir %s açmak istedi."
 
 #: src/AppChooser/Dialog.vala:67
 #, fuzzy
-#| msgid "Open file with…"
 msgid "Open with…"
 msgstr "Dosyayı şu uygulama ile aç…"
 
@@ -93,7 +86,8 @@ msgid "No installed apps can open %s"
 msgstr "Yüklü hiçbir uygulama %s açamaz"
 
 #: src/AppChooser/Dialog.vala:73
-msgid "New apps can be installed from AppCenter"
+#, fuzzy
+msgid "New apps can be installed from Software"
 msgstr "Uygulama Merkezinden yeni uygulamalar yüklenebilir"
 
 #: src/AppChooser/Dialog.vala:94
@@ -207,7 +201,6 @@ msgstr "Metni gizle:"
 
 #: src/Screenshot/SetupDialog.vala:202
 #, fuzzy
-#| msgid "Take Screenshot"
 msgid "Screenshot"
 msgstr "Ekran Görüntüsü Al"
 
