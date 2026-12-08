@@ -48,6 +48,10 @@ public class Background.Portal : Object {
             results[app_id] = app_state;
         }
 
+        foreach (unowned var app_id in PendingRequest.get_app_ids ()) {
+            results[app_id] = ApplicationState.RUNNING;
+        }
+
         return results;
     }
 

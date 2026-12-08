@@ -138,6 +138,9 @@ public class Screenshot.Portal : Object {
 
         results = new HashTable<string, Variant> (str_hash, str_equal);
 
+        // Our dialog stands in for the app's window until it has the screenshot
+        var pending = new Background.PendingRequest (app_id);
+
         if ("modal" in options && options["modal"].get_type_string () == "b") {
             modal = options["modal"].get_boolean ();
         }

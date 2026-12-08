@@ -10,6 +10,7 @@ executable(
     'AppChooser/Dialog.vala',
     'AppChooser/Portal.vala',
     'Background/NotificationRequest.vala',
+    'Background/PendingRequest.vala',
     'Background/Portal.vala',
     'ScreenCast/MonitorTracker/Interface.vala',
     'ScreenCast/MonitorTracker/Monitor.vala',
