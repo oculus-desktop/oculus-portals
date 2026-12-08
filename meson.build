@@ -29,6 +29,7 @@ if meson.get_compiler('vala').version().version_compare('>=0.56.1')
     ]
 endif
 
+gtk_unix_print_dep = dependency('gtk4-unix-print')
 pantheon_wayland_dep = dependency('pantheon-wayland-1')
 x11_dep = dependency('x11')
 

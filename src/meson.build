@@ -20,6 +20,8 @@ executable(
     'ScreenCast/Session.vala',
     'GlobalShortcuts/Portal.vala',
     'InputCapture/Portal.vala',
+    'Print/Portal.vala',
+    'Print/Request.vala',
     'Screenshot/Portal.vala',
     'Screenshot/SetupDialog.vala',
     'Screenshot/Utils.vala',
@@ -39,6 +41,7 @@ executable(
         gio_unix_dep,
         granite_dep,
         gtk_deps,
+        gtk_unix_print_dep,
         pantheon_wayland_dep,
         x11_dep
     ],

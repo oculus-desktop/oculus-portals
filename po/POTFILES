@@ -13,3 +13,4 @@ src/Background/Portal.vala
 src/ScreenCast/Dialog.vala
 src/ScreenCast/MonitorTracker/Interface.vala
 src/Screenshot/SetupDialog.vala
+src/Print/Portal.vala
