@@ -59,8 +59,10 @@ private void on_bus_acquired (DBusConnection connection, string name) {
         connection.register_object ("/org/freedesktop/portal/desktop", new InputCapture.Portal (connection));
         debug ("InputCapture Portal registered!");
 
-        connection.register_object ("/org/freedesktop/portal/desktop", new RemoteDesktop.Portal (connection));
-        debug ("RemoteDesktop Portal registered!");
+        var remote_desktop = new RemoteDesktop.Portal (connection);
+        connection.register_object ("/org/freedesktop/portal/desktop", remote_desktop);
+        connection.register_object ("/org/freedesktop/portal/desktop", remote_desktop.clipboard);
+        debug ("RemoteDesktop and Clipboard Portals registered!");
 
         connection.register_object ("/org/freedesktop/portal/desktop", new Print.Portal (connection));
         debug ("Print Portal registered!");

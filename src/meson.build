@@ -20,6 +20,7 @@ executable(
     'ScreenCast/SelectionRow.vala',
     'ScreenCast/Session.vala',
     'ScreenCast/SourceList.vala',
+    'RemoteDesktop/Clipboard.vala',
     'RemoteDesktop/Dialog.vala',
     'RemoteDesktop/Portal.vala',
     'RemoteDesktop/Session.vala',

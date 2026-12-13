@@ -24,6 +24,14 @@ private interface Mutter.RemoteDesktop : Object {
 [DBus (name = "org.gnome.Mutter.RemoteDesktop.Session")]
 private interface Mutter.RemoteDesktopSession : Object {
     public signal void closed ();
+    public signal void selection_owner_changed (HashTable<string, Variant> options);
+    public signal void selection_transfer (string mime_type, uint serial);
+
+    public abstract async void enable_clipboard (HashTable<string, Variant> options) throws DBusError, IOError;
+    public abstract async void set_selection (HashTable<string, Variant> options) throws DBusError, IOError;
+    public abstract async UnixOutputStream selection_write (uint serial) throws DBusError, IOError;
+    public abstract async void selection_write_done (uint serial, bool success) throws DBusError, IOError;
+    public abstract async UnixInputStream selection_read (string mime_type) throws DBusError, IOError;
 
     public abstract string session_id { owned get; }
 
@@ -58,6 +66,8 @@ public class RemoteDesktop.Session : Object {
     internal DeviceType granted_devices = 0;
     internal uint persist_mode = 0;
     internal Variant? restore_data = null;
+    internal bool clipboard_requested = false;
+    internal bool clipboard_enabled = false;
 
     internal bool starting = false;
     internal bool started = false;

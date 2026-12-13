@@ -25,8 +25,11 @@ public class RemoteDesktop.Portal : Object {
     private HashTable<string, Session> sessions = new HashTable<string, Session> (str_hash, str_equal);
     private Mutter.RemoteDesktop? mutter = null;
 
+    internal Clipboard clipboard;
+
     public Portal (DBusConnection connection) {
         this.connection = connection;
+        clipboard = new Clipboard (this);
         init.begin ();
         LockMonitor.get_default ().locked.connect (close_all);
     }
@@ -59,7 +62,7 @@ public class RemoteDesktop.Portal : Object {
         return new HashTable<string, Variant> (str_hash, str_equal);
     }
 
-    private Session require_session (ObjectPath session_handle) throws DBusError {
+    internal Session require_session (ObjectPath session_handle) throws DBusError {
         var session = sessions[session_handle];
         if (session == null) {
             throw new DBusError.FAILED ("No such session");
@@ -183,8 +186,10 @@ public class RemoteDesktop.Portal : Object {
         string[] monitors = {};
         bool is_virtual = false;
         bool remember = false;
+        bool use_clipboard = false;
 
         if (restore (session, screen, out devices, out monitors, out is_virtual)) {
+            use_clipboard = session.clipboard_requested;
             remember = true;
         } else {
             var dialog = create_dialog (session, screen, app_id, parent_window);
@@ -197,6 +202,7 @@ public class RemoteDesktop.Portal : Object {
                     monitors = dialog.get_selected_monitors ();
                     is_virtual = dialog.get_virtual ();
                     remember = dialog.get_remember ();
+                    use_clipboard = dialog.get_use_clipboard ();
                 }
                 session.dialog = null;
                 dialog.destroy ();
@@ -224,10 +230,11 @@ public class RemoteDesktop.Portal : Object {
         session.granted_devices = devices;
         session.starting = false;
         session.started = true;
+        session.clipboard_enabled = use_clipboard;
 
         response = RESPONSE_OK;
         results["devices"] = (uint32) devices;
-        results["clipboard_enabled"] = false;
+        results["clipboard_enabled"] = use_clipboard;
         if (screen != null) {
             results["streams"] = screen.get_streams ();
         }
@@ -236,9 +243,18 @@ public class RemoteDesktop.Portal : Object {
         if (remember && session.persist_mode != 0 && windows.length == 0) {
             results["persist_mode"] = (uint32) session.persist_mode;
             results["restore_data"] = new Variant (
-                "(suv)", "Pantheon", 1,
-                new Variant ("(u^asb)", (uint32) devices, monitors, is_virtual)
+                "(suv)", "Pantheon", 2,
+                new Variant ("(u^asbb)", (uint32) devices, monitors, is_virtual, use_clipboard)
             );
+        }
+
+        // After the reply, so the app is ready to hear what is on the clipboard already
+        if (use_clipboard) {
+            var path = new ObjectPath (session_handle);
+            Idle.add (() => {
+                clipboard.enable.begin (path, session);
+                return Source.REMOVE;
+            }, Priority.HIGH);
         }
     }
 
@@ -259,12 +275,18 @@ public class RemoteDesktop.Portal : Object {
             return false;
         }
 
-        if (data.get_child_value (0).get_string () != "Pantheon" || data.get_child_value (1).get_uint32 () != 1) {
+        // Version 1 was written before there was a clipboard permission
+        var version = data.get_child_value (1).get_uint32 ();
+        if (data.get_child_value (0).get_string () != "Pantheon" || version < 1 || version > 2) {
             return false;
         }
 
         var stored = data.get_child_value (2).get_variant ();
-        if (!stored.is_of_type (new VariantType ("(uasb)"))) {
+        if (!stored.is_of_type (new VariantType (version == 1 ? "(uasb)" : "(uasbb)"))) {
+            return false;
+        }
+
+        if (session.clipboard_requested && (version == 1 || !stored.get_child_value (3).get_boolean ())) {
             return false;
         }
 
@@ -311,7 +333,9 @@ public class RemoteDesktop.Portal : Object {
             app_info = new DesktopAppInfo (app_id + ".desktop");
         }
 
-        var dialog = new Dialog (session.requested_devices, screen, app_id != "" && session.persist_mode != 0) {
+        var dialog = new Dialog (
+            session.requested_devices, session.clipboard_requested, screen, app_id != "" && session.persist_mode != 0
+        ) {
             title = _("An application wants to control this device"),
             secondary_icon = new ThemedIcon ("input-mouse"),
             secondary_text = _("It will be able to act as you, including in other apps."),

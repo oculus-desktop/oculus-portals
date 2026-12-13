@@ -12,10 +12,11 @@ public class RemoteDesktop.Dialog : PortalDialog {
     private Gtk.CheckButton? keyboard_check = null;
     private Gtk.CheckButton? pointer_check = null;
     private Gtk.CheckButton? touch_check = null;
+    private Gtk.CheckButton? clipboard_check = null;
     private Gtk.CheckButton? remember_check = null;
     private ScreenCast.SourceList? source_list = null;
 
-    public Dialog (DeviceType devices, ScreenCast.Session? screen, bool can_remember) {
+    public Dialog (DeviceType devices, bool clipboard, ScreenCast.Session? screen, bool can_remember) {
         var box = new Granite.Box (VERTICAL, HALF) {
             margin_top = 12,
             margin_end = 12,
@@ -33,6 +34,10 @@ public class RemoteDesktop.Dialog : PortalDialog {
 
         if (TOUCHSCREEN in devices) {
             touch_check = add_device (box, _("Use the touchscreen"));
+        }
+
+        if (clipboard) {
+            clipboard_check = add_device (box, _("Read and change the clipboard"));
         }
 
         if (screen != null) {
@@ -78,6 +83,10 @@ public class RemoteDesktop.Dialog : PortalDialog {
             devices |= DeviceType.TOUCHSCREEN;
         }
         return devices;
+    }
+
+    public bool get_use_clipboard () {
+        return clipboard_check != null && clipboard_check.active;
     }
 
     public bool get_remember () {
