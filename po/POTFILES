@@ -12,5 +12,7 @@ src/Background/NotificationRequest.vala
 src/Background/Portal.vala
 src/ScreenCast/Dialog.vala
 src/ScreenCast/MonitorTracker/Interface.vala
+src/ScreenCast/SourceList.vala
+src/RemoteDesktop/Dialog.vala
 src/Screenshot/SetupDialog.vala
 src/Print/Portal.vala

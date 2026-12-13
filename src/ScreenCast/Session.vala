@@ -37,7 +37,8 @@ public class ScreenCast.Session : Object {
         HashTable<string, Variant> properties;
     }
 
-    public signal void closed (HashTable<string, Variant> details);
+    // No arguments: the frontend ignores the signal if it has any
+    public signal void closed ();
 
     internal signal void started (uint response, PipeWireStream[] streams);
 
@@ -52,7 +53,17 @@ public class ScreenCast.Session : Object {
     private PipeWireStream[] streams = {};
     private int required_streams = 0;
 
-    internal async bool init () {
+    // Oculus Desktop: a RemoteDesktop session owns this one, and starts and stops it in Mutter
+    private bool paired = false;
+    private bool is_closed = false;
+    private Dialog? dialog = null;
+    // Mutter takes absolute input positions relative to a stream, the portal names it by PipeWire node
+    private HashTable<uint, string> stream_paths = new HashTable<uint, string> (null, null);
+    internal bool sources_selected { get; private set; default = false; }
+    internal SourceType selected_types { get { return source_types; } }
+    internal bool multiple_allowed { get { return allow_multiple; } }
+
+    internal async bool init (string? remote_desktop_session_id = null) {
         Mutter.ScreenCast proxy;
         try {
             proxy = yield Bus.get_proxy (SESSION, "org.gnome.Mutter.ScreenCast", "/org/gnome/Mutter/ScreenCast");
@@ -63,7 +74,13 @@ public class ScreenCast.Session : Object {
 
         string session_handle;
         try {
-            session_handle = yield proxy.create_session (new HashTable<string, Variant> (str_hash, str_equal));
+            var options = new HashTable<string, Variant> (str_hash, str_equal);
+            if (remote_desktop_session_id != null) {
+                options["remote-desktop-session-id"] = remote_desktop_session_id;
+                paired = true;
+            }
+
+            session_handle = yield proxy.create_session (options);
         } catch (Error e) {
             warning ("Failed to create session: %s", e.message);
             return false;
@@ -83,10 +100,19 @@ public class ScreenCast.Session : Object {
         this.source_types = source_types;
         this.allow_multiple = allow_multiple;
         this.cursor_mode = cursor_mode;
+        sources_selected = true;
+    }
+
+    internal unowned string? get_stream_path (uint node_id) {
+        return stream_paths[node_id];
+    }
+
+    internal PipeWireStream[] get_streams () {
+        return streams;
     }
 
     internal void start (string app_id, string parent_window) {
-        var dialog = new Dialog (source_types, allow_multiple) {
+        dialog = new Dialog (source_types, allow_multiple) {
             title = _("An application wants to access the screen"),
             secondary_icon = new ThemedIcon ("emblem-portal-screencast"),
             secondary_text = _("Select which parts of the screen to share:"),
@@ -118,6 +144,7 @@ public class ScreenCast.Session : Object {
             }
 
             dialog.destroy ();
+            dialog = null;
         });
 
         dialog.present ();
@@ -136,7 +163,8 @@ public class ScreenCast.Session : Object {
         return 0;
     }
 
-    private async void setup_recording (uint64[] selected_windows, string[] selected_monitors, bool is_virtual) {
+    // Returns false if nothing could be recorded. The streams arrive with `started` once Mutter starts.
+    internal async bool record_sources (uint64[] selected_windows, string[] selected_monitors, bool is_virtual) {
         //Should we fail if one fails or if all fail? Currently it's all
         foreach (var window in selected_windows) {
             if (yield record_window (window)) {
@@ -156,12 +184,29 @@ public class ScreenCast.Session : Object {
 
         if (required_streams == 0) {
             warning ("At least one stream has to be successfully setup.");
+            return false;
+        }
+
+        return true;
+    }
+
+    private async void setup_recording (uint64[] selected_windows, string[] selected_monitors, bool is_virtual) {
+        if (!yield record_sources (selected_windows, selected_monitors, is_virtual)) {
             started (2, streams);
+            return;
+        }
+
+        if (is_closed) {
+            started (1, streams);
             return;
         }
 
         try {
             yield session.start ();
+            if (is_closed) {
+                yield session.stop ();
+                started (1, streams);
+            }
         } catch (Error e) {
             warning ("Failed to start mutter session: %s", e.message);
             started (2, streams);
@@ -235,6 +280,12 @@ public class ScreenCast.Session : Object {
                 properties["position"] = mutter_stream.parameters["position"];
             }
 
+            if ("mapping-id" in mutter_stream.parameters) {
+                properties["mapping_id"] = mutter_stream.parameters["mapping-id"];
+            }
+
+            stream_paths[node_id] = proxy_path;
+
             PipeWireStream stream = {
                 node_id,
                 properties
@@ -254,12 +305,24 @@ public class ScreenCast.Session : Object {
     }
 
     public async void close () throws DBusError, IOError {
-        try {
-            yield session.stop ();
-        } catch (Error e) {
-            warning ("Failed to close mutter ScreenCast session: %s", e.message);
+        if (is_closed) {
+            return;
         }
 
-        closed (new HashTable<string, Variant> (str_hash, str_equal));
+        is_closed = true;
+
+        if (dialog != null) {
+            dialog.response (CANCEL);
+        }
+
+        if (session != null && !paired) {
+            try {
+                yield session.stop ();
+            } catch (Error e) {
+                warning ("Failed to close mutter ScreenCast session: %s", e.message);
+            }
+        }
+
+        closed ();
     }
 }

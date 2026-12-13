@@ -30,9 +30,26 @@ public class ScreenCast.Portal : Object {
 
     private HashTable<string, Session> sessions;
 
+    // Oculus Desktop: screen halves of RemoteDesktop sessions. The frontend sends SelectSources for
+    // them here, with the RemoteDesktop session handle.
+    internal static HashTable<string, Session> remote_desktop_sessions;
+
+    class construct {
+        remote_desktop_sessions = new HashTable<string, Session> (str_hash, str_equal);
+    }
+
     public Portal (DBusConnection connection) {
         this.connection = connection;
         sessions = new HashTable<string, Session> (str_hash, str_equal);
+        LockMonitor.get_default ().locked.connect (close_all);
+    }
+
+    private void close_all () {
+        Session[] open_sessions = {};
+        sessions.foreach ((path, session) => open_sessions += session);
+        foreach (var session in open_sessions) {
+            session.close.begin ();
+        }
     }
 
     public async void create_session (
@@ -43,6 +60,12 @@ public class ScreenCast.Portal : Object {
         out uint response,
         out HashTable<string, Variant> results
     ) throws DBusError, IOError {
+        if (yield LockMonitor.get_default ().is_locked ()) {
+            response = 2;
+            results = new HashTable<string, Variant> (str_hash, str_equal);
+            return;
+        }
+
         var session = new Session ();
         try {
             var session_register_id = connection.register_object (session_handle, session);
@@ -88,7 +111,12 @@ public class ScreenCast.Portal : Object {
             cursor_mode = (CursorMode) options["cursor_mode"];
         }
 
-        sessions[session_handle].select_sources (source_types, multiple, cursor_mode);
+        var session = sessions[session_handle] ?? remote_desktop_sessions[session_handle];
+        if (session == null) {
+            throw new DBusError.FAILED ("No such session");
+        }
+
+        session.select_sources (source_types, multiple, cursor_mode);
 
         response = 0;
         results = new HashTable<string, Variant> (str_hash, str_equal);
@@ -106,10 +134,25 @@ public class ScreenCast.Portal : Object {
         results = new HashTable<string, Variant> (str_hash, str_equal);
 
         var session = sessions[session_handle];
+        if (session == null) {
+            throw new DBusError.FAILED ("No such session");
+        }
+
+        if (yield LockMonitor.get_default ().is_locked ()) {
+            response = 1;
+            return;
+        }
 
         uint _response = 2;
         Session.PipeWireStream[] streams = {};
+        var resumed = false;
         session.started.connect ((session_response, session_streams) => {
+            // A lock can close the session just as its streams arrive
+            if (resumed) {
+                return;
+            }
+            resumed = true;
+
             _response = session_response;
             streams = session_streams;
 
