@@ -27,11 +27,21 @@ public class RemoteDesktop.Portal : Object {
 
     internal Clipboard clipboard;
 
+    private const string ENABLED_KEY = "remote-desktop-enabled";
+    private Settings settings = new Settings ("com.oculusdesktop.portals.remote-desktop");
+
     public Portal (DBusConnection connection) {
         this.connection = connection;
         clipboard = new Clipboard (this);
         init.begin ();
         LockMonitor.get_default ().locked.connect (close_all);
+        settings.changed[ENABLED_KEY].connect (() => {
+            if (!settings.get_boolean (ENABLED_KEY)) {
+                close_all ();
+            }
+        });
+        // GSettings only reports changes to keys that were read after connecting
+        settings.get_boolean (ENABLED_KEY);
     }
 
     private void close_all () {
@@ -99,7 +109,7 @@ public class RemoteDesktop.Portal : Object {
             throw new IOError.FAILED ("Mutter RemoteDesktop is not available");
         }
 
-        if (yield LockMonitor.get_default ().is_locked ()) {
+        if (!settings.get_boolean (ENABLED_KEY) || (yield LockMonitor.get_default ().is_locked ())) {
             response = RESPONSE_FAILED;
             results = empty_results ();
             return;
@@ -173,7 +183,7 @@ public class RemoteDesktop.Portal : Object {
         session.starting = true;
 
         // A remembered choice must not start a session behind the lock screen
-        if (yield LockMonitor.get_default ().is_locked ()) {
+        if (!settings.get_boolean (ENABLED_KEY) || (yield LockMonitor.get_default ().is_locked ())) {
             session.starting = false;
             response = RESPONSE_CANCELLED;
             return;

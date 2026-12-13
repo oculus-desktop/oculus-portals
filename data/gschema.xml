@@ -11,4 +11,13 @@
       <default>"all"</default>
     </key>
   </schema>
+
+  <!-- Oculus Desktop: the "Remote Control" switch in System Settings -->
+  <schema path="/com/oculusdesktop/portals/remote-desktop/" id="com.oculusdesktop.portals.remote-desktop">
+    <key name="remote-desktop-enabled" type="b">
+      <default>true</default>
+      <summary>Whether apps may ask to control this computer</summary>
+      <description>When off, the RemoteDesktop portal refuses new sessions and ends open ones. Programs that use Mutter directly are not affected.</description>
+    </key>
+  </schema>
 </schemalist>
