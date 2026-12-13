@@ -56,6 +56,7 @@ public class ScreenCast.Session : Object {
     // Oculus Desktop: a RemoteDesktop session owns this one, and starts and stops it in Mutter
     private bool paired = false;
     private bool is_closed = false;
+    private bool mutter_closed = false;
     private Dialog? dialog = null;
     // Mutter takes absolute input positions relative to a stream, the portal names it by PipeWire node
     private HashTable<uint, string> stream_paths = new HashTable<uint, string> (null, null);
@@ -88,12 +89,31 @@ public class ScreenCast.Session : Object {
 
         try {
             session = yield Bus.get_proxy (SESSION, "org.gnome.Mutter.ScreenCast", session_handle);
+            // Oculus Desktop: Mutter can end a session by itself, e.g. the panel's Stop button.
+            // A paired session is ended by its RemoteDesktop session instead.
+            if (!paired) {
+                session.closed.connect (on_mutter_closed);
+            }
         } catch (Error e) {
             warning ("Failed to get session object: %s", e.message);
             return false;
         }
 
         return true;
+    }
+
+    private void on_mutter_closed () {
+        mutter_closed = true;
+        if (is_closed) {
+            return;
+        }
+
+        // Don't leave a Start call waiting for streams that will never arrive
+        if (required_streams == 0 || streams.length < required_streams) {
+            started (2, streams);
+        }
+
+        close.begin ();
     }
 
     internal void select_sources (SourceType source_types, bool allow_multiple, CursorMode cursor_mode) {
@@ -315,7 +335,7 @@ public class ScreenCast.Session : Object {
             dialog.response (CANCEL);
         }
 
-        if (session != null && !paired) {
+        if (session != null && !paired && !mutter_closed) {
             try {
                 yield session.stop ();
             } catch (Error e) {
