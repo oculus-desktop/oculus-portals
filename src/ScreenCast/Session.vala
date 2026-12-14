@@ -7,6 +7,7 @@
 
 [DBus (name = "org.gnome.Mutter.ScreenCast")]
 private interface Mutter.ScreenCast : Object {
+    public abstract int version { get; }
     public abstract async ObjectPath create_session (HashTable<string, Variant> options) throws DBusError, IOError;
 }
 
@@ -28,6 +29,9 @@ private interface Mutter.ScreenCastStream : Object {
     public abstract HashTable<string, Variant> parameters { owned get; }
 
     public signal void pipe_wire_stream_added (uint node_id);
+    // Since API version 5, with the node's serial
+    [DBus (name = "PipeWireStreamAddedV2")]
+    public signal void pipe_wire_stream_added_v2 (HashTable<string, Variant> properties);
 }
 
 [DBus (name = "org.freedesktop.impl.portal.Session")]
@@ -45,6 +49,7 @@ public class ScreenCast.Session : Object {
     public uint version { get; default = 1; }
 
     private Mutter.ScreenCastSession session;
+    private int mutter_version = 0;
 
     private SourceType source_types;
     private bool allow_multiple;
@@ -55,12 +60,17 @@ public class ScreenCast.Session : Object {
 
     // Oculus Desktop: a RemoteDesktop session owns this one, and starts and stops it in Mutter
     private bool paired = false;
-    private bool is_closed = false;
+    internal bool is_closed = false;
+    private bool start_pending = false;
     private bool mutter_closed = false;
     private Dialog? dialog = null;
     // Mutter takes absolute input positions relative to a stream, the portal names it by PipeWire node
     private HashTable<uint, string> stream_paths = new HashTable<uint, string> (null, null);
     internal bool sources_selected { get; private set; default = false; }
+    internal uint32 persist_mode = 0;
+    internal Variant? restore_data = null;
+    // What the user asked to always allow, once the streams are there
+    internal Grant? to_remember = null;
     internal SourceType selected_types { get { return source_types; } }
     internal bool multiple_allowed { get { return allow_multiple; } }
 
@@ -82,6 +92,7 @@ public class ScreenCast.Session : Object {
             }
 
             session_handle = yield proxy.create_session (options);
+            mutter_version = proxy.version;
         } catch (Error e) {
             warning ("Failed to create session: %s", e.message);
             return false;
@@ -132,7 +143,8 @@ public class ScreenCast.Session : Object {
     }
 
     internal void start (string app_id, string parent_window) {
-        dialog = new Dialog (source_types, allow_multiple) {
+        start_pending = true;
+        dialog = new Dialog (source_types, allow_multiple, app_id != "") {
             title = _("An application wants to access the screen"),
             secondary_icon = new ThemedIcon ("emblem-portal-screencast"),
             secondary_text = _("Select which parts of the screen to share:"),
@@ -150,6 +162,10 @@ public class ScreenCast.Session : Object {
         dialog.response.connect ((response) => {
             switch (response) {
                 case ALLOW:
+                    if (dialog.get_remember ()) {
+                        to_remember = new Grant (0, dialog.get_selected_monitors (), dialog.get_virtual (), false);
+                    }
+
                     setup_recording.begin (
                         dialog.get_selected_windows (),
                         dialog.get_selected_monitors (),
@@ -168,6 +184,21 @@ public class ScreenCast.Session : Object {
         });
 
         dialog.present ();
+    }
+
+    // Oculus Desktop: record what the user always allowed, without a dialog
+    internal void start_allowed (Grant grant) {
+        start_pending = true;
+        setup_recording.begin ({}, grant.monitors, grant.is_virtual);
+    }
+
+    // Oculus Desktop: the app withdrew its Start request
+    internal void cancel_start () {
+        if (dialog != null) {
+            dialog.response (CANCEL);
+        } else {
+            close.begin ();
+        }
     }
 
     private uint get_mutter_cursor_mode () {
@@ -288,33 +319,57 @@ public class ScreenCast.Session : Object {
             return false;
         }
 
-        mutter_stream.pipe_wire_stream_added.connect ((node_id) => {
-            var properties = new HashTable<string, Variant> (str_hash, str_equal);
-            properties["source_type"] = source_type;
-
-            if ("size" in mutter_stream.parameters) {
-                properties["size"] = mutter_stream.parameters["size"];
-            }
-
-            if ("position" in mutter_stream.parameters) {
-                properties["position"] = mutter_stream.parameters["position"];
-            }
-
-            if ("mapping-id" in mutter_stream.parameters) {
-                properties["mapping_id"] = mutter_stream.parameters["mapping-id"];
-            }
-
-            stream_paths[node_id] = proxy_path;
-
-            PipeWireStream stream = {
-                node_id,
-                properties
-            };
-
-            pipe_wire_stream_added (stream);
-        });
+        // Mutter sends both, listen to one
+        if (mutter_version >= 5) {
+            mutter_stream.pipe_wire_stream_added_v2.connect ((node) => {
+                add_stream (
+                    mutter_stream, proxy_path, source_type,
+                    node["node-id"].get_uint32 (), node["node-serial"].get_uint64 ()
+                );
+            });
+        } else {
+            mutter_stream.pipe_wire_stream_added.connect ((node_id) => {
+                add_stream (mutter_stream, proxy_path, source_type, node_id, null);
+            });
+        }
 
         return true;
+    }
+
+    private void add_stream (
+        Mutter.ScreenCastStream mutter_stream,
+        ObjectPath proxy_path,
+        SourceType source_type,
+        uint node_id,
+        uint64? node_serial
+    ) {
+        var properties = new HashTable<string, Variant> (str_hash, str_equal);
+        properties["source_type"] = source_type;
+
+        if (node_serial != null) {
+            properties["pipewire-serial"] = new Variant.uint64 (node_serial);
+        }
+
+        if ("size" in mutter_stream.parameters) {
+            properties["size"] = mutter_stream.parameters["size"];
+        }
+
+        if ("position" in mutter_stream.parameters) {
+            properties["position"] = mutter_stream.parameters["position"];
+        }
+
+        if ("mapping-id" in mutter_stream.parameters) {
+            properties["mapping_id"] = mutter_stream.parameters["mapping-id"];
+        }
+
+        stream_paths[node_id] = proxy_path;
+
+        PipeWireStream stream = {
+            node_id,
+            properties
+        };
+
+        pipe_wire_stream_added (stream);
     }
 
     private void pipe_wire_stream_added (PipeWireStream pipe_wire_stream) {
@@ -333,6 +388,12 @@ public class ScreenCast.Session : Object {
 
         if (dialog != null) {
             dialog.response (CANCEL);
+        }
+
+        // Don't leave a Start call waiting for a session that is gone
+        if (start_pending) {
+            start_pending = false;
+            started (1, streams);
         }
 
         if (session != null && !paired && !mutter_closed) {

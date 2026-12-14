@@ -24,7 +24,7 @@ public class ScreenCast.Portal : Object {
     public SourceType available_source_types { get; default = MONITOR | WINDOW | VIRTUAL; }
     public CursorMode available_cursor_modes { get; default = HIDDEN | EMBEDDED | METADATA; }
     [DBus (name = "version")]
-    public uint version { get; default = 3; }
+    public uint version { get; default = 6; }
 
     private DBusConnection connection;
 
@@ -118,6 +118,15 @@ public class ScreenCast.Portal : Object {
 
         session.select_sources (source_types, multiple, cursor_mode);
 
+        // The frontend refuses these for the screen half of a RemoteDesktop session
+        if ("persist_mode" in options) {
+            session.persist_mode = (uint32) options["persist_mode"];
+        }
+
+        if ("restore_data" in options) {
+            session.restore_data = options["restore_data"];
+        }
+
         response = 0;
         results = new HashTable<string, Variant> (str_hash, str_equal);
     }
@@ -138,9 +147,42 @@ public class ScreenCast.Portal : Object {
             throw new DBusError.FAILED ("No such session");
         }
 
+        var request = new PortalRequest ();
+        var cancel_handler = request.closed.connect (() => session.cancel_start ());
+        request.export (connection, handle);
+        try {
+            response = yield start_session (request, session, app_id, parent_window, results);
+        } finally {
+            request.unexport (connection);
+            request.disconnect (cancel_handler);
+        }
+    }
+
+    private async uint start_session (
+        PortalRequest request,
+        Session session,
+        string app_id,
+        string parent_window,
+        HashTable<string, Variant> results
+    ) throws DBusError, IOError {
         if (yield LockMonitor.get_default ().is_locked ()) {
-            response = 1;
-            return;
+            return 1;
+        }
+
+        // Oculus Desktop: "Always allow". Restore data only says which screens this app had.
+        var grant = yield Grant.lookup (Grant.SCREEN_CAST_TABLE, app_id);
+        if (grant != null) {
+            var restored = Grant.parse (session.restore_data);
+            if (restored != null && restored.fits (session)) {
+                grant = restored;
+            } else if (!grant.fits (session)) {
+                grant = null;
+            }
+        }
+
+        // The lock screen or the app may have ended this while we were looking
+        if (request.is_closed || session.is_closed) {
+            return 1;
         }
 
         uint _response = 2;
@@ -156,18 +198,40 @@ public class ScreenCast.Portal : Object {
             _response = session_response;
             streams = session_streams;
 
-            start.callback ();
+            start_session.callback ();
         });
 
-        session.start (app_id, parent_window);
+        if (grant != null) {
+            session.start_allowed (grant);
+        } else {
+            session.start (app_id, parent_window);
+        }
 
         yield;
+
+        if (request.is_closed) {
+            yield session.close ();
+            return 1;
+        }
 
         if (_response == 2) {
             throw new IOError.FAILED ("Failed to get pipewire streams");
         }
 
-        response = _response;
         results["streams"] = streams;
+
+        if (_response == 0) {
+            var allowed = session.to_remember ?? grant;
+            if (session.to_remember != null) {
+                yield session.to_remember.save (Grant.SCREEN_CAST_TABLE, app_id);
+            }
+
+            if (allowed != null && session.persist_mode != 0) {
+                results["persist_mode"] = session.persist_mode;
+                results["restore_data"] = allowed.serialize ();
+            }
+        }
+
+        return _response;
     }
 }

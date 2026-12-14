@@ -64,7 +64,7 @@ public class RemoteDesktop.Session : Object {
     internal Mutter.RemoteDesktopSession? mutter_session = null;
     internal DeviceType requested_devices = KEYBOARD | POINTER | TOUCHSCREEN;
     internal DeviceType granted_devices = 0;
-    internal uint persist_mode = 0;
+    internal uint32 persist_mode = 0;
     internal Variant? restore_data = null;
     internal bool clipboard_requested = false;
     internal bool clipboard_enabled = false;

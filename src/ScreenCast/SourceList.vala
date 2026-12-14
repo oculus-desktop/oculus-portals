@@ -11,6 +11,9 @@ public class ScreenCast.SourceList : Gtk.Box {
     public bool allow_multiple { get; construct; }
 
     public int n_selected { get; private set; default = 0; }
+    // Oculus Desktop: a window cannot be matched again later, so such a choice is not remembered
+    public bool window_selected { get; private set; default = false; }
+    private int n_windows = 0;
 
     private List<SelectionRow> window_rows;
     private List<SelectionRow> monitor_rows;
@@ -126,6 +129,11 @@ public class ScreenCast.SourceList : Gtk.Box {
                 n_selected++;
             } else {
                 n_selected--;
+            }
+
+            if (row.source_type == WINDOW) {
+                n_windows += row.selected ? 1 : -1;
+                window_selected = n_windows > 0;
             }
         });
     }

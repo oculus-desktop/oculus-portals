@@ -14,5 +14,6 @@ src/ScreenCast/Dialog.vala
 src/ScreenCast/MonitorTracker/Interface.vala
 src/ScreenCast/SourceList.vala
 src/RemoteDesktop/Dialog.vala
+src/RemoteDesktop/Portal.vala
 src/Screenshot/SetupDialog.vala
 src/Print/Portal.vala

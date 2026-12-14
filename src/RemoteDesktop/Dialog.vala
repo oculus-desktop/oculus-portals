@@ -49,7 +49,16 @@ public class RemoteDesktop.Dialog : PortalDialog {
         }
 
         if (can_remember) {
-            remember_check = new Gtk.CheckButton.with_label (_("Remember this choice"));
+            remember_check = new Gtk.CheckButton.with_label (_("Always allow, without asking again"));
+            if (source_list != null) {
+                source_list.bind_property ("window-selected", remember_check, "sensitive", SYNC_CREATE | INVERT_BOOLEAN);
+                // Don't leave a tick that would not be honored
+                source_list.notify["window-selected"].connect (() => {
+                    if (source_list.window_selected) {
+                        remember_check.active = false;
+                    }
+                });
+            }
             box.append (remember_check);
         }
 

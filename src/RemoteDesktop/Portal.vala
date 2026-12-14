@@ -182,11 +182,33 @@ public class RemoteDesktop.Portal : Object {
         }
         session.starting = true;
 
-        // A remembered choice must not start a session behind the lock screen
+        var request = new PortalRequest ();
+        var cancel_handler = request.closed.connect (() => {
+            if (session.dialog != null) {
+                session.dialog.response (CANCEL);
+            }
+        });
+        request.export (connection, handle);
+        try {
+            response = yield start_session (request, session, session_handle, app_id, parent_window, results);
+        } finally {
+            request.unexport (connection);
+            request.disconnect (cancel_handler);
+        }
+    }
+
+    private async uint start_session (
+        PortalRequest request,
+        Session session,
+        ObjectPath session_handle,
+        string app_id,
+        string parent_window,
+        HashTable<string, Variant> results
+    ) throws DBusError, IOError {
+        // An always allowed app must not get a session behind the lock screen
         if (!settings.get_boolean (ENABLED_KEY) || (yield LockMonitor.get_default ().is_locked ())) {
             session.starting = false;
-            response = RESPONSE_CANCELLED;
-            return;
+            return RESPONSE_CANCELLED;
         }
 
         var screen = session.screen.sources_selected ? session.screen : null;
@@ -198,9 +220,15 @@ public class RemoteDesktop.Portal : Object {
         bool remember = false;
         bool use_clipboard = false;
 
-        if (restore (session, screen, out devices, out monitors, out is_virtual)) {
+        var grant = yield Grant.lookup (Grant.REMOTE_DESKTOP_TABLE, app_id);
+        if (request.is_closed || session.is_closed) {
+            session.starting = false;
+            return RESPONSE_CANCELLED;
+        }
+
+        var restored = restore (session, screen, grant, out devices, out monitors, out is_virtual);
+        if (restored) {
             use_clipboard = session.clipboard_requested;
-            remember = true;
         } else {
             var dialog = create_dialog (session, screen, app_id, parent_window);
             var allowed = false;
@@ -216,7 +244,7 @@ public class RemoteDesktop.Portal : Object {
                 }
                 session.dialog = null;
                 dialog.destroy ();
-                start.callback ();
+                start_session.callback ();
             });
             session.dialog = dialog;
             dialog.present ();
@@ -224,17 +252,16 @@ public class RemoteDesktop.Portal : Object {
 
             if (!allowed || session.is_closed) {
                 session.starting = false;
-                response = RESPONSE_CANCELLED;
-                return;
+                return RESPONSE_CANCELLED;
             }
         }
 
-        if (!(yield start_mutter (session, screen, windows, monitors, is_virtual)) || session.is_closed) {
+        var streaming = yield start_mutter (session, screen, windows, monitors, is_virtual);
+        if (!streaming || session.is_closed || request.is_closed) {
             // Closed while starting: close () ran before the Mutter session existed
             yield session.stop_mutter ();
             yield session.close ();
-            response = RESPONSE_FAILED;
-            return;
+            return request.is_closed ? RESPONSE_CANCELLED : RESPONSE_FAILED;
         }
 
         session.granted_devices = devices;
@@ -242,20 +269,22 @@ public class RemoteDesktop.Portal : Object {
         session.started = true;
         session.clipboard_enabled = use_clipboard;
 
-        response = RESPONSE_OK;
         results["devices"] = (uint32) devices;
         results["clipboard_enabled"] = use_clipboard;
         if (screen != null) {
             results["streams"] = screen.get_streams ();
         }
 
-        // Windows cannot be matched again later, so a choice that includes one is never remembered
-        if (remember && session.persist_mode != 0 && windows.length == 0) {
-            results["persist_mode"] = (uint32) session.persist_mode;
-            results["restore_data"] = new Variant (
-                "(suv)", "Pantheon", 2,
-                new Variant ("(u^asbb)", (uint32) devices, monitors, is_virtual, use_clipboard)
-            );
+        if (remember || restored) {
+            var choice = new Grant (devices, monitors, is_virtual, use_clipboard);
+            if (remember) {
+                yield choice.save (Grant.REMOTE_DESKTOP_TABLE, app_id);
+            }
+
+            if (session.persist_mode != 0) {
+                results["persist_mode"] = session.persist_mode;
+                results["restore_data"] = choice.serialize ();
+            }
         }
 
         // After the reply, so the app is ready to hear what is on the clipboard already
@@ -266,12 +295,15 @@ public class RemoteDesktop.Portal : Object {
                 return Source.REMOVE;
             }, Priority.HIGH);
         }
+
+        return RESPONSE_OK;
     }
 
-    // True if a remembered choice covers this request and everything in it still exists
+    // True if the app's grant covers this request and every remembered screen still exists
     private bool restore (
         Session session,
         ScreenCast.Session? screen,
+        Grant? grant,
         out DeviceType devices,
         out string[] monitors,
         out bool is_virtual
@@ -280,60 +312,30 @@ public class RemoteDesktop.Portal : Object {
         monitors = {};
         is_virtual = false;
 
-        var data = session.restore_data;
-        if (data == null || session.persist_mode == 0 || !data.is_of_type (new VariantType ("(suv)"))) {
+        // Never give more than was allowed before
+        if (grant == null
+            || (session.clipboard_requested && !grant.clipboard)
+            || (session.requested_devices & (DeviceType) grant.devices) != session.requested_devices) {
             return false;
         }
 
-        // Version 1 was written before there was a clipboard permission
-        var version = data.get_child_value (1).get_uint32 ();
-        if (data.get_child_value (0).get_string () != "Pantheon" || version < 1 || version > 2) {
-            return false;
-        }
-
-        var stored = data.get_child_value (2).get_variant ();
-        if (!stored.is_of_type (new VariantType (version == 1 ? "(uasb)" : "(uasbb)"))) {
-            return false;
-        }
-
-        if (session.clipboard_requested && (version == 1 || !stored.get_child_value (3).get_boolean ())) {
-            return false;
-        }
-
-        devices = (DeviceType) stored.get_child_value (0).get_uint32 () & session.requested_devices;
-        monitors = stored.get_child_value (1).dup_strv ();
-        is_virtual = stored.get_child_value (2).get_boolean ();
-
-        // Never restore a request for more than was allowed before
-        if (devices != session.requested_devices) {
-            return false;
-        }
-
-        var had_screens = monitors.length > 0 || is_virtual;
+        devices = session.requested_devices;
         if (screen == null) {
-            monitors = {};
-            is_virtual = false;
             return true;
         }
 
-        if (!had_screens
-            || (monitors.length > 0 && !(ScreenCast.SourceType.MONITOR in screen.selected_types))
-            || (is_virtual && !(ScreenCast.SourceType.VIRTUAL in screen.selected_types))
-            || (!screen.multiple_allowed && monitors.length + (is_virtual ? 1 : 0) > 1)) {
+        // Restore data only says which screens this session had
+        var screens = Grant.parse (session.restore_data);
+        if (screens == null || !screens.fits (screen)) {
+            screens = grant;
+        }
+
+        if (!screens.fits (screen)) {
             return false;
         }
 
-        var tracker = new ScreenCast.MonitorTracker ();
-        foreach (unowned var connector in monitors) {
-            var found = false;
-            foreach (var monitor in tracker.monitors) {
-                found = found || monitor.connector == connector;
-            }
-            if (!found) {
-                return false;
-            }
-        }
-
+        monitors = screens.monitors;
+        is_virtual = screens.is_virtual;
         return true;
     }
 
@@ -344,7 +346,7 @@ public class RemoteDesktop.Portal : Object {
         }
 
         var dialog = new Dialog (
-            session.requested_devices, session.clipboard_requested, screen, app_id != "" && session.persist_mode != 0
+            session.requested_devices, session.clipboard_requested, screen, app_id != ""
         ) {
             title = _("An application wants to control this device"),
             secondary_icon = new ThemedIcon ("input-mouse"),
