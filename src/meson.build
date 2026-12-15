@@ -36,6 +36,7 @@ executable(
     'DesktopIntegration.vala',
     'ExternalWindow.vala',
     'Grant.vala',
+    'LayerShellPrompt.vala',
     'LockMonitor.vala',
     'PortalDialog.vala',
     'PortalRequest.vala',

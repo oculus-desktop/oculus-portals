@@ -66,6 +66,9 @@ private void on_bus_acquired (DBusConnection connection, string name) {
 
         connection.register_object ("/org/freedesktop/portal/desktop", new Print.Portal (connection));
         debug ("Print Portal registered!");
+
+        connection.register_object (LayerShellPrompt.OBJECT_PATH, new LayerShellPrompt ());
+        debug ("LayerShellPrompt registered!");
     } catch (Error e) {
         critical ("Unable to register the object: %s", e.message);
     }
