@@ -103,8 +103,8 @@ public class Background.Portal : Object {
 
     [Flags]
     public enum AutostartFlags {
-        NONE,
-        DBUS_ACTIVATABLE
+        NONE = 0,
+        DBUS_ACTIVATABLE = 1
     }
 
     public async bool enable_autostart (
@@ -171,7 +171,7 @@ public class Background.Portal : Object {
         }
 
         key_file.set_string (KeyFileDesktop.GROUP, KeyFileDesktop.KEY_EXEC, quote_argv (commandline));
-        key_file.set_boolean (KeyFileDesktop.GROUP, KeyFileDesktop.KEY_DBUS_ACTIVATABLE, flags == DBUS_ACTIVATABLE);
+        key_file.set_boolean (KeyFileDesktop.GROUP, KeyFileDesktop.KEY_DBUS_ACTIVATABLE, DBUS_ACTIVATABLE in flags);
 
         if (app_id != "") {
             key_file.set_string (KeyFileDesktop.GROUP, "X-Flatpak", app_id);

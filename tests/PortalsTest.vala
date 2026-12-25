@@ -225,8 +225,11 @@ private void background_autostart_entries () {
 }
 
 private void background_autostart_uses_dbus_activation () {
-    // AutostartFlags is declared [Flags], so DBUS_ACTIVATABLE is 2, while xdg-desktop-portal sends 1 for it
-    Test.skip ("D-Bus activatable apps are written as DBusActivatable=false");
+    // xdg-desktop-portal sends 1 for a D-Bus activatable app
+    finish (portal ("Background", "EnableAutostart", "('org.example.Editor', true, ['editor'], uint32 1)"));
+    assert_true ("DBusActivatable=true\n" in autostart_entry ("org.example.Editor.desktop"));
+    finish (portal ("Background", "EnableAutostart", "('org.example.Editor', true, ['editor'], uint32 0)"));
+    assert_true ("DBusActivatable=false\n" in autostart_entry ("org.example.Editor.desktop"));
 }
 
 private void background_activity_is_asked_about () {
