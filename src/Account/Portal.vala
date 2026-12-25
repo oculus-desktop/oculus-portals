@@ -42,7 +42,13 @@ public class Account.Portal : Object {
                 case ALLOW:
                     _results["id"] = dialog.user_name;
                     _results["name"] = dialog.real_name;
-                    _results["image"] = Filename.to_uri (dialog.image_filename);
+                    if (dialog.image_filename != null && dialog.image_filename != "") {
+                        try {
+                            _results["image"] = Filename.to_uri (dialog.image_filename);
+                        } catch (ConvertError e) {
+                            warning ("Unable to share the avatar: %s", e.message);
+                        }
+                    }
                     break;
                 default:
                     break;

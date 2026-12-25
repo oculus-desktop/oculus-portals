@@ -94,6 +94,10 @@ public class Account.Dialog : PortalDialog {
 
     private void on_user_loaded (Act.User user) {
         image_filename = user.get_icon_file ();
+        if (image_filename == null) {
+            return;
+        }
+
         try {
             avatar.custom_image = Gdk.Texture.from_filename (image_filename);
         } catch {

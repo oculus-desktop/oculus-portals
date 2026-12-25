@@ -159,6 +159,22 @@ private void account_details_are_shared_only_if_allowed () {
     assert_cmpstr (state.result ("image").get_string (), EQ, File.new_for_path (fakes.user.picture).get_uri ());
 }
 
+private void account_without_a_picture_shares_no_image () {
+    var parameters = "(objectpath '%s', 'org.example.Editor', '', @a{sv} {})";
+    // No picture set, or Allow before the account has been read
+    foreach (unowned var picture in new string?[] { "", null }) {
+        var state = portal ("Account", "GetUserInformation", parameters.printf (handle ()));
+        var dialog = (Account.Dialog) shown (typeof (Account.Dialog));
+        wait_for (() => dialog.image_filename != null);
+        dialog.image_filename = picture;
+        button_labelled (dialog, "Allow").clicked ();
+        finish (state);
+        assert_cmpuint (state.response (), EQ, 0);
+        assert_cmpstr (state.result ("name").get_string (), EQ, Environment.get_real_name ());
+        assert_null (state.result ("image"));
+    }
+}
+
 private void app_chooser_returns_the_chosen_app () {
     var request = handle ();
     var state = portal ("AppChooser", "ChooseApplication", (
@@ -558,6 +574,7 @@ public static int main (string[] args) {
     Test.add_func ("/access/refusal", access_refusal_and_withdrawal);
     Test.add_func ("/access/location", access_location_is_worded_for_the_app);
     Test.add_func ("/account/details", account_details_are_shared_only_if_allowed);
+    Test.add_func ("/account/no-picture", account_without_a_picture_shares_no_image);
     Test.add_func ("/app-chooser/choose", app_chooser_returns_the_chosen_app);
     Test.add_func ("/app-chooser/cancel", app_chooser_can_be_cancelled);
     Test.add_func ("/background/autostart", background_autostart_entries);
