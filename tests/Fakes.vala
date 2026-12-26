@@ -193,6 +193,18 @@ public class Fakes : Object {
         ready.pop ();
     }
 
+    // Puts everything they were told back as it was at first
+    public void reset () {
+        run (() => {
+            store.saved.remove_all ();
+            notifications.body = "";
+            shell.grabbed = new GenericArray<string> ();
+            shell.ungrabbed = 0;
+            screenshot.works = true;
+            screenshot.color = "good";
+        });
+    }
+
     // Runs on the stand-ins' thread and waits for it
     public void run (owned Task task) {
         var done = new AsyncQueue<string> ();

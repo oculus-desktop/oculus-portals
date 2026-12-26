@@ -528,6 +528,51 @@ private void install_app (string id, string name) {
     }
 }
 
+// The portals as exported for the running case
+private uint[] exported;
+
+private void remove_tree (string path) {
+    try {
+        new Subprocess (SubprocessFlags.NONE, "rm", "-rf", path).wait_check ();
+    } catch (Error e) {
+        error ("%s", e.message);
+    }
+}
+
+// Each case gets portals of its own, stand-ins that remember nothing and nothing left behind by another
+private void set_up (void* fixture) {
+    fakes.reset ();
+    fakes.user.picture = Path.build_filename (home, "face.png");
+    remove_tree (Path.build_filename (home, "config", "autostart"));
+    remove_tree (Path.build_filename (home, "data", "backgrounds"));
+    new Settings ("org.gnome.desktop.background").reset ("picture-uri");
+    exported = {};
+    try {
+        exported += bus.register_object (PATH, new Access.Portal (bus));
+        exported += bus.register_object (PATH, new Account.Portal (bus));
+        exported += bus.register_object (PATH, new AppChooser.Portal (bus));
+        exported += bus.register_object (PATH, new Background.Portal (bus));
+        exported += bus.register_object (PATH, new Screenshot.Portal (bus));
+        exported += bus.register_object (PATH, new Wallpaper.Portal (bus));
+        exported += bus.register_object (PATH, new GlobalShortcuts.Portal (bus));
+        exported += bus.register_object (PATH, new Print.Portal (bus));
+    } catch (Error e) {
+        error ("%s", e.message);
+    }
+    settle ();
+}
+
+private void tear_down (void* fixture) {
+    var toplevels = Gtk.Window.list_toplevels ();
+    foreach (unowned var toplevel in toplevels) {
+        ((Gtk.Window) toplevel).destroy ();
+    }
+    foreach (var id in exported) {
+        assert_true (bus.unregister_object (id));
+    }
+    settle ();
+}
+
 public static int main (string[] args) {
     try {
         home = DirUtils.make_tmp ("portals-test-XXXXXX");
@@ -557,39 +602,54 @@ public static int main (string[] args) {
     pixel.save_to_png (fakes.user.picture);
     try {
         bus = Bus.get_sync (BusType.SESSION);
-        bus.register_object (PATH, new Access.Portal (bus));
-        bus.register_object (PATH, new Account.Portal (bus));
-        bus.register_object (PATH, new AppChooser.Portal (bus));
-        bus.register_object (PATH, new Background.Portal (bus));
-        bus.register_object (PATH, new Screenshot.Portal (bus));
-        bus.register_object (PATH, new Wallpaper.Portal (bus));
-        bus.register_object (PATH, new GlobalShortcuts.Portal (bus));
-        bus.register_object (PATH, new Print.Portal (bus));
     } catch (Error e) {
         error ("%s", e.message);
     }
-    settle ();
 
-    Test.add_func ("/access/answer", access_returns_the_answer_and_choices);
-    Test.add_func ("/access/refusal", access_refusal_and_withdrawal);
-    Test.add_func ("/access/location", access_location_is_worded_for_the_app);
-    Test.add_func ("/account/details", account_details_are_shared_only_if_allowed);
-    Test.add_func ("/account/no-picture", account_without_a_picture_shares_no_image);
-    Test.add_func ("/app-chooser/choose", app_chooser_returns_the_chosen_app);
-    Test.add_func ("/app-chooser/cancel", app_chooser_can_be_cancelled);
-    Test.add_func ("/background/autostart", background_autostart_entries);
-    Test.add_func ("/background/dbus-activation", background_autostart_uses_dbus_activation);
-    Test.add_func ("/background/notify", background_activity_is_asked_about);
-    Test.add_func ("/background/state", background_lists_running_apps);
-    Test.add_func ("/shortcuts/bind", shortcuts_are_bound_once_allowed);
-    Test.add_func ("/wallpaper/set", wallpaper_is_copied_into_the_library);
-    Test.add_func ("/screenshot/approved", screenshots_for_an_approved_app);
-    Test.add_func ("/screenshot/interactive", interactive_screenshot);
-    Test.add_func ("/screenshot/color", picking_a_color);
-    Test.add_func ("/print/cancel", printing_can_be_cancelled_or_withdrawn);
-    Test.add_func ("/grant/store", remembered_screen_choices);
+    var access = new TestSuite ("access");
+    access.add (new TestCase ("answer", set_up, (fixture) => access_returns_the_answer_and_choices (), tear_down));
+    access.add (new TestCase ("refusal", set_up, (fixture) => access_refusal_and_withdrawal (), tear_down));
+    access.add (new TestCase ("location", set_up, (fixture) => access_location_is_worded_for_the_app (), tear_down));
+    TestSuite.get_root ().add_suite ((owned) access);
+    var account = new TestSuite ("account");
+    account.add (new TestCase ("details", set_up, (fixture) => account_details_are_shared_only_if_allowed (),
+        tear_down));
+    account.add (new TestCase ("no-picture", set_up, (fixture) => account_without_a_picture_shares_no_image (),
+        tear_down));
+    TestSuite.get_root ().add_suite ((owned) account);
+    var chooser = new TestSuite ("app-chooser");
+    chooser.add (new TestCase ("choose", set_up, (fixture) => app_chooser_returns_the_chosen_app (), tear_down));
+    chooser.add (new TestCase ("cancel", set_up, (fixture) => app_chooser_can_be_cancelled (), tear_down));
+    TestSuite.get_root ().add_suite ((owned) chooser);
+    var background = new TestSuite ("background");
+    background.add (new TestCase ("autostart", set_up, (fixture) => background_autostart_entries (), tear_down));
+    background.add (new TestCase ("dbus-activation", set_up,
+        (fixture) => background_autostart_uses_dbus_activation (), tear_down));
+    background.add (new TestCase ("notify", set_up, (fixture) => background_activity_is_asked_about (), tear_down));
+    background.add (new TestCase ("state", set_up, (fixture) => background_lists_running_apps (), tear_down));
+    TestSuite.get_root ().add_suite ((owned) background);
+    var shortcuts = new TestSuite ("shortcuts");
+    shortcuts.add (new TestCase ("bind", set_up, (fixture) => shortcuts_are_bound_once_allowed (), tear_down));
+    TestSuite.get_root ().add_suite ((owned) shortcuts);
+    var wallpaper = new TestSuite ("wallpaper");
+    wallpaper.add (new TestCase ("set", set_up, (fixture) => wallpaper_is_copied_into_the_library (), tear_down));
+    TestSuite.get_root ().add_suite ((owned) wallpaper);
+    var screenshot = new TestSuite ("screenshot");
+    screenshot.add (new TestCase ("approved", set_up, (fixture) => screenshots_for_an_approved_app (), tear_down));
+    screenshot.add (new TestCase ("interactive", set_up, (fixture) => interactive_screenshot (), tear_down));
+    screenshot.add (new TestCase ("color", set_up, (fixture) => picking_a_color (), tear_down));
+    TestSuite.get_root ().add_suite ((owned) screenshot);
+    var printing = new TestSuite ("print");
+    printing.add (new TestCase ("cancel", set_up, (fixture) => printing_can_be_cancelled_or_withdrawn (), tear_down));
+    TestSuite.get_root ().add_suite ((owned) printing);
+    var grant = new TestSuite ("grant");
+    grant.add (new TestCase ("store", set_up, (fixture) => remembered_screen_choices (), tear_down));
+    TestSuite.get_root ().add_suite ((owned) grant);
+    // Nothing to set up
     Test.add_func ("/parent/handles", parent_window_handles);
     var result = Test.run ();
+    bus.exit_on_close = false;
     test_bus.stop ();
+    remove_tree (home);
     return result;
 }
