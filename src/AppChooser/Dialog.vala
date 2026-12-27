@@ -101,11 +101,12 @@ public class AppChooser.Dialog : PortalDialog {
         });
 
         response.connect ((response) => {
-            if (response == CANCEL) {
-                choiced ("");
-            } else {
-                choiced (((AppChooser.AppButton) listbox.get_selected_row ()).app_id);
-            }
+            var row = (AppChooser.AppButton?) listbox.get_selected_row ();
+            choiced (response == ALLOW && row != null ? row.app_id : "");
+        });
+
+        listbox.row_selected.connect ((row) => {
+            form_valid = row != null;
         });
     }
 
@@ -124,10 +125,15 @@ public class AppChooser.Dialog : PortalDialog {
 
         if (last_choice != "" && !(last_choice in buttons) && last_choice != app_id) {
             add_choice (last_choice);
+        }
+
+        // Not over what the person has selected since, when more choices arrive
+        if (listbox.get_selected_row () == null && last_choice in buttons) {
+            listbox.select_row (buttons[last_choice]);
             buttons[last_choice].grab_focus ();
         }
 
-        form_valid = listbox.get_row_at_index (0) != null;
+        form_valid = listbox.get_selected_row () != null;
     }
 
     [DBus (name = "Close")]

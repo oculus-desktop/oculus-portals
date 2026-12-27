@@ -209,6 +209,55 @@ private void app_chooser_can_be_cancelled () {
     assert_cmpuint (state.response (), EQ, 1);
 }
 
+private PortalDialog choose_between_two (string last_choice, out Call state) {
+    state = portal ("AppChooser", "ChooseApplication", (
+        "(objectpath '%s', '', '', ['org.example.Editor', 'org.example.Viewer'], {'last_choice': <'%s'>})"
+    ).printf (handle (), last_choice));
+    return (PortalDialog) shown (typeof (AppChooser.Dialog));
+}
+
+private void app_chooser_can_be_closed_without_a_choice () {
+    Call state;
+    choose_between_two ("", out state).close ();
+    finish (state);
+    assert_cmpuint (state.response (), EQ, 1);
+}
+
+private void app_chooser_with_nothing_to_offer_can_be_closed () {
+    var state = portal ("AppChooser", "ChooseApplication",
+        "(objectpath '%s', '', '', @as [], @a{sv} {})".printf (handle ()));
+    ((Gtk.Window) shown (typeof (AppChooser.Dialog))).close ();
+    finish (state);
+    assert_cmpuint (state.response (), EQ, 1);
+}
+
+private void app_chooser_opens_only_a_selected_app () {
+    Call state;
+    var dialog = choose_between_two ("", out state);
+    var list = (Gtk.ListBox) all (dialog, typeof (Gtk.ListBox))[0];
+    var open = button_labelled (dialog, "Open");
+    list.unselect_all ();
+    assert_false (open.sensitive);
+
+    list.select_row (list.get_row_at_index (1));
+    assert_true (open.sensitive);
+    open.clicked ();
+    finish (state);
+    assert_cmpuint (state.response (), EQ, 0);
+    assert_cmpstr (state.result ("choice").get_string (), EQ, "org.example.Viewer");
+}
+
+private void app_chooser_preselects_the_last_choice () {
+    Call state;
+    var dialog = choose_between_two ("org.example.Viewer", out state);
+    var open = button_labelled (dialog, "Open");
+    assert_true (open.sensitive);
+    open.clicked ();
+    finish (state);
+    assert_cmpuint (state.response (), EQ, 0);
+    assert_cmpstr (state.result ("choice").get_string (), EQ, "org.example.Viewer");
+}
+
 private string autostart_entry (string name) {
     string contents = "";
     try {
@@ -620,6 +669,14 @@ public static int main (string[] args) {
     var chooser = new TestSuite ("app-chooser");
     chooser.add (new TestCase ("choose", set_up, (fixture) => app_chooser_returns_the_chosen_app (), tear_down));
     chooser.add (new TestCase ("cancel", set_up, (fixture) => app_chooser_can_be_cancelled (), tear_down));
+    chooser.add (new TestCase ("close", set_up, (fixture) => app_chooser_can_be_closed_without_a_choice (),
+        tear_down));
+    chooser.add (new TestCase ("close-empty", set_up,
+        (fixture) => app_chooser_with_nothing_to_offer_can_be_closed (), tear_down));
+    chooser.add (new TestCase ("selection", set_up, (fixture) => app_chooser_opens_only_a_selected_app (),
+        tear_down));
+    chooser.add (new TestCase ("last-choice", set_up, (fixture) => app_chooser_preselects_the_last_choice (),
+        tear_down));
     TestSuite.get_root ().add_suite ((owned) chooser);
     var background = new TestSuite ("background");
     background.add (new TestCase ("autostart", set_up, (fixture) => background_autostart_entries (), tear_down));
