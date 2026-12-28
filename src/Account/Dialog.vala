@@ -45,7 +45,7 @@ public class Account.Dialog : PortalDialog {
         real_name = Environment.get_real_name ();
 
         avatar = new Adw.Avatar (32, null, false);
-        avatar.add_css_class (Granite.STYLE_CLASS_FLAT);
+        avatar.add_css_class ("flat");
 
         var username_label = new Gtk.Label (user_name) {
             halign = START
