@@ -1,0 +1,81 @@
+* Sun Dec 27 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-17
+- fix: open nothing when the app chooser is dismissed
+
+* Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-16
+- test: register fresh portals for each case through a fixture
+
+* Sat Dec 26 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-15
+- feat: list the Credential portal, which passkeys go through
+
+* Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-14
+- fix: share no image when the account has no picture
+- fix: write D-Bus activatable autostart entries as such
+
+* Fri Dec 25 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-13
+- ci: release from a green main
+- test: cover the portal backends over D-Bus; run tests in CI
+- chore: merge upstream elementary/portals (feebeab4)
+- Release 9.0.0 (#210)
+- chore: merge upstream elementary/portals (c04fbc5f)
+- Metainfo: add 9.0.0 (#209)
+
+* Tue Dec 15 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-12
+- Follow Gala's unified D-Bus names (com.oculusdesktop.gala.*)
+
+* Tue Dec 15 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-11
+- Add the dialog that asks whether a sandboxed app may use layer-shell
+
+* Mon Dec 14 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-10
+- Always allow for screen sharing and remote control; ScreenCast portal version 6
+
+* Sun Dec 13 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-9
+- Switch that turns app remote control off
+
+* Sun Dec 13 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-8
+- Clipboard sharing for remote desktop sessions
+
+* Sun Dec 13 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-7
+- Tell the app when the system ends its screen share
+
+* Sun Dec 13 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-6
+- RemoteDesktop portal; locking the screen ends remote control and screen sharing
+
+* Wed Dec 09 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-5
+- Merge upstream elementary changes of 2026-12-09: release 8.3.0
+
+* Tue Dec 08 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-4
+- Merge upstream elementary changes of 2026-12-08: Escape cancels portal dialogs
+
+* Tue Dec 08 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-3
+- No "running in the background" notice for an app waiting on the screenshot dialog
+
+* Mon Dec 07 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-2
+- Print portal backend, so printing keeps working after a cancelled print dialog
+
+* Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 27.0-1
+- Oculus Desktop 27.0: version and tag 27.0-1 (upstream base 8.2.0); app IDs are com.oculusdesktop.*
+
+* Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.2.0-8
+- GlobalShortcuts portal backend on Gala accelerators (oculus/global-shortcuts)
+
+* Sat Dec 05 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.2.0-7
+- InputCapture portal backend wrapping mutter (oculus/input-capture)
+
+* Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.2.0-6
+- Ship the upstream license text with the package
+
+* Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.2.0-5
+- AppStream metadata: serve screenshots from the Oculus repository and drop upstream issue links from release notes
+
+* Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.2.0-4
+- AppStream metadata: developer is the Oculus Desktop Project, crediting upstream work by elementary, Inc.
+
+* Fri Dec 04 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.2.0-3
+- AppStream metadata: drop elementary.io donation/translate/contact links; point homepage, help and bug tracker at Oculus Desktop
+
+* Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.2.0-2
+- Own the merged pantheon-portals.conf (FileChooser/Settings upstream routing, Secret on oo7, Pantheon backends); default-settings no longer ships it
+
+* Thu Dec 03 2026 Oculus Desktop <noreply@oculus-desktop.invalid> - 8.2.0-1
+- Initial package from tag 8.2.0
+
