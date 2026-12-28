@@ -32,6 +32,7 @@ BuildRequires:  pkgconfig(gtk4-unix-print)
 BuildRequires:  pkgconfig(pantheon-wayland-1)
 BuildRequires:  pkgconfig(systemd)
 BuildRequires:  pkgconfig(x11)
+BuildRequires:  systemd-rpm-macros
 
 %description
 The xdg-desktop-portal backends that show the desktop's dialogs to sandboxed
@@ -56,6 +57,15 @@ now maintained by Oculus Desktop.
 export LANG=C.UTF-8 NO_AT_BRIDGE=1 GTK_A11Y=none GSK_RENDERER=cairo GSETTINGS_BACKEND=memory GDK_BACKEND=x11
 export XDG_RUNTIME_DIR="$(mktemp -d)"
 xvfb-run -a -s '-screen 0 1280x800x24' dbus-run-session -- meson test -C %{_vpath_builddir} --print-errorlogs --timeout-multiplier 3
+
+%post
+%systemd_user_post xdg-desktop-portal-pantheon.service
+
+%preun
+%systemd_user_preun xdg-desktop-portal-pantheon.service
+
+%postun
+%systemd_user_postun xdg-desktop-portal-pantheon.service
 
 %files -f xdg-desktop-portal-pantheon.lang
 %license COPYING
